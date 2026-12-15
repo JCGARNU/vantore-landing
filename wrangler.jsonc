@@ -1,9 +1,22 @@
 {
-  // Cloudflare Workers con archivos estáticos (plan gratuito).
+  // Cloudflare Workers: landing estática + API del simulador "Sube tu auto".
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "vantore-landing",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [{ "binding": "SIMULADOR", "id": "e51202f219f648ce97cef1353a5c7308" }],
+  "vars": {
+    // Tope de imágenes generadas al mes (~900 × $0.039 USD ≈ $35 USD).
+    "MONTHLY_LIMIT": "900",
+    "PER_CAR_LIMIT": "3",
+    "PER_IP_DAILY_LIMIT": "9",
+    "GEMINI_MODEL": "gemini-2.5-flash-image"
   }
+  // GEMINI_API_KEY se configura como secreto en Cloudflare: Settings → Variables and Secrets.
 }

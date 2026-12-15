@@ -2,7 +2,7 @@ import { fullAddress, site } from '../config/site'
 import { Sheet } from './ui'
 import { closeRoute } from '../lib/route'
 
-const UPDATED = '14 de diciembre de 2026'
+const UPDATED = '15 de diciembre de 2026'
 
 /**
  * Aviso de privacidad integral conforme al artículo 15 de la Ley Federal de Protección
@@ -30,6 +30,7 @@ export default function Privacy({ open }: { open: boolean }) {
           <li>Identificación y contacto: nombre y número de teléfono o WhatsApp.</li>
           <li>Datos de tu vehículo: marca, modelo, año, color y fotografías del vehículo que decidas compartir.</li>
           <li>Preferencias del servicio, fecha tentativa y comentarios.</li>
+          <li>La fotografía de tu vehículo que subas al simulador “Sube tu auto”.</li>
           <li>Datos de facturación, solo si solicitas factura.</li>
         </ul>
         <p>No solicitamos datos personales sensibles. Te pedimos no compartirlos en tus mensajes. En las fotografías de proyectos que publicamos ocultamos las placas de los vehículos.</p>
@@ -38,6 +39,7 @@ export default function Privacy({ open }: { open: boolean }) {
         <p>Finalidades necesarias para la relación que tienes con nosotros:</p>
         <ul>
           <li>Responder tu solicitud de información o cotización.</li>
+          <li>Generar la simulación de color de wrap sobre la foto de tu vehículo.</li>
           <li>Agendar valoraciones, citas de recepción y entrega del vehículo.</li>
           <li>Prestar el servicio contratado y darle seguimiento.</li>
           <li>Emitir y dar cumplimiento a la garantía por escrito.</li>
@@ -55,7 +57,7 @@ export default function Privacy({ open }: { open: boolean }) {
 
         <h3>4. Transferencias y encargados</h3>
         <p>
-          No vendemos ni compartimos tus datos con terceros para sus propios fines. Solo los transferiremos cuando una ley lo exija o lo ordene una autoridad competente. Para comunicarnos contigo usamos servicios de mensajería como WhatsApp, que tratan la información conforme a sus propias políticas.
+          No vendemos ni compartimos tus datos con terceros para sus propios fines. Solo los transferiremos cuando una ley lo exija o lo ordene una autoridad competente. Para comunicarnos contigo usamos servicios de mensajería como WhatsApp, que tratan la información conforme a sus propias políticas. Para generar la simulación del simulador “Sube tu auto”, la fotografía se envía de forma temporal a Google, que actúa como encargado del procesamiento. Vantore no guarda la fotografía ni la imagen generada; solo conserva un identificador anónimo de la foto para limitar el número de simulaciones por vehículo.
         </p>
 
         <h3>5. Derechos ARCO y revocación del consentimiento</h3>
@@ -75,7 +77,7 @@ export default function Privacy({ open }: { open: boolean }) {
 
         <h3>7. Cookies y tecnologías de seguimiento</h3>
         <p>
-          Este sitio no utiliza actualmente cookies de publicidad ni herramientas de análisis de terceros. Si en el futuro las activamos, te lo informaremos y te pediremos tu consentimiento antes de usarlas. Para tu comodidad, el sitio puede guardar en tu navegador, solo durante tu visita, el avance del cotizador. El mapa de ubicación se carga desde Google únicamente cuando lo solicitas.
+          Este sitio no utiliza actualmente cookies de publicidad ni herramientas de análisis de terceros. Si en el futuro las activamos, te lo informaremos y te pediremos tu consentimiento antes de usarlas. Para tu comodidad, el sitio puede guardar en tu navegador, solo durante tu visita, el avance del cotizador. Para evitar abusos del simulador se registra de forma temporal la dirección IP de la conexión y se borra en un plazo máximo de dos días. El mapa de ubicación se carga desde Google únicamente cuando lo solicitas.
         </p>
 
         <h3>8. Cambios a este aviso</h3>
