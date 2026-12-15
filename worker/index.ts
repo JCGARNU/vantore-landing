@@ -18,8 +18,16 @@ interface KV {
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>
 }
 
+interface ImagesBinding {
+  input(stream: ReadableStream<Uint8Array>): {
+    transform(t: Record<string, unknown>): ReturnType<ImagesBinding['input']>
+    output(o: { format: string; quality?: number }): Promise<{ response(): Response }>
+  }
+}
+
 interface Env {
   ASSETS: { fetch(req: Request): Promise<Response> }
+  IMAGES?: ImagesBinding
   SIMULADOR: KV
   GEMINI_API_KEY?: string
   GEMINI_MODEL?: string
@@ -68,6 +76,38 @@ function buildPrompt(color: { name: string; hex: string }, finish: string) {
     'Preserve the original lighting, shadows and environment reflections on the body so the result looks like a real photograph.',
     'Do not add, remove or move any object, text, people or logos. Return a single photorealistic image.',
   ].join(' ')
+}
+
+function b64ToBytes(b64: string) {
+  const bin = atob(b64)
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+function bytesToB64(bytes: Uint8Array) {
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+
+/**
+ * El modelo devuelve PNG (~2-3 MB). Se convierte a JPEG con Cloudflare Images
+ * para que cargue rápido en celular. Si el servicio no está disponible, se
+ * entrega la imagen original.
+ */
+async function optimize(env: Env, img: { mime: string; data: string }) {
+  if (!env.IMAGES) return img
+  try {
+    const stream = new Blob([b64ToBytes(img.data)]).stream()
+    const res = (await env.IMAGES.input(stream).transform({ width: 1280, fit: 'scale-down' }).output({ format: 'image/jpeg', quality: 84 })).response()
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    if (!bytes.length) return img
+    return { mime: 'image/jpeg', data: bytesToB64(bytes) }
+  } catch (e) {
+    console.error('images_optimize_failed', String(e))
+    return img
+  }
 }
 
 async function incr(kv: KV, key: string, ttl: number) {
@@ -145,7 +185,8 @@ async function handleWrap(request: Request, env: Env) {
     incr(kv, `month:${month}`, 60 * 60 * 24 * 40),
   ])
 
-  return json({ image: img.data, mime: img.mime, remaining: Math.max(0, perCar - newCar) })
+  const out = await optimize(env, img)
+  return json({ image: out.data, mime: out.mime, remaining: Math.max(0, perCar - newCar) })
 }
 
 async function handleStatus(env: Env, url: URL) {

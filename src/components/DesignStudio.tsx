@@ -345,7 +345,7 @@ function MyCarViewer({ my, fileRef, shown }: { my: ReturnType<typeof useMyCar>; 
           ))}
           <div className="ml-auto flex shrink-0 gap-2">
             {shown && (
-              <a href={shown.url} download={`vantore-${shown.label.replace(/\s+/g, '-').toLowerCase()}.png`} className="grid size-11 place-items-center ring-1 ring-white/20 hover:bg-white/10" aria-label="Guardar imagen">
+              <a href={shown.url} download={`vantore-${shown.label.replace(/\s+/g, '-').toLowerCase()}.jpg`} className="grid size-11 place-items-center ring-1 ring-white/20 hover:bg-white/10" aria-label="Guardar imagen">
                 <Download className="size-4" />
               </a>
             )}

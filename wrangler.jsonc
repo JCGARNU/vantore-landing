@@ -10,6 +10,8 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  // Cloudflare Images: comprime la imagen generada (plan gratis: 5,000 transformaciones al mes).
+  "images": { "binding": "IMAGES" },
   "kv_namespaces": [{ "binding": "SIMULADOR", "id": "e51202f219f648ce97cef1353a5c7308" }],
   "vars": {
     // Tope de imágenes generadas al mes (~900 × $0.039 USD ≈ $35 USD).
