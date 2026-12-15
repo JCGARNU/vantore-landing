@@ -19,6 +19,7 @@ const load = {
 }
 const DesignStudio = lazy(load.DesignStudio)
 const Menu = lazy(load.Menu)
+const FeaturedProjects = lazy(() => load.Gallery().then((m) => ({ default: m.FeaturedProjects })))
 const SectionSheet = lazy(() => load.Menu().then((m) => ({ default: m.SectionSheet })))
 const ServiceSheet = lazy(() => load.Services().then((m) => ({ default: m.ServiceSheet })))
 const ProjectSheet = lazy(() => load.Gallery().then((m) => ({ default: m.ProjectSheet })))
@@ -73,8 +74,9 @@ export default function App() {
           <Hero />
           <Suspense fallback={<div className="min-h-screen" />}>
             <DesignStudio />
-            <Menu />
+            <FeaturedProjects />
             <Trust />
+            <Menu />
             <Quote />
             <Closing />
           </Suspense>

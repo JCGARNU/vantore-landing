@@ -142,3 +142,37 @@ function ProjectDetail({ p }: { p: Project }) {
     </article>
   )
 }
+
+/** Probadita de trabajos reales en la portada; el catálogo completo vive en su pantalla. */
+export function FeaturedProjects() {
+  const list = projects.slice(0, 6)
+  return (
+    <section id="destacados" className="section pb-4 md:pb-8">
+      <div className="container-x">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow mb-3">Trabajos reales</p>
+            <h2 className="text-[30px] leading-tight font-semibold md:text-5xl">Salidos del taller.</h2>
+          </div>
+          <a href={routeHref.section('proyectos')} onClick={(e) => { e.preventDefault(); navigate(routeHref.section('proyectos')) }} className="shrink-0 text-sm text-fg/80 underline-offset-4 hover:underline">
+            Ver todos
+          </a>
+        </div>
+        <Carousel label="Proyectos destacados" itemClass="w-[72%] sm:w-[40%] lg:w-[24%]">
+          {list.map((p) => (
+            <a key={p.id} href={routeHref.project(p.id)} onClick={(e) => { e.preventDefault(); navigate(routeHref.project(p.id)) }} className="group relative block overflow-hidden bg-ink-3">
+              <div className="aspect-[3/4] overflow-hidden">
+                <img src={p.images[0].src} srcSet={p.images[0].srcSet} sizes="(min-width:1024px) 25vw, 72vw" alt={p.images[0].alt} loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-[1.04]" />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="text-[10px] tracking-[0.25em] text-fg/70 uppercase">{p.serviceLabel}</p>
+                <p className="mt-1 font-display text-lg leading-tight">{projectTitle(p)}</p>
+              </div>
+            </a>
+          ))}
+        </Carousel>
+      </div>
+    </section>
+  )
+}

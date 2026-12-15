@@ -48,7 +48,7 @@ export default function DesignStudio() {
   const [finishId, setFinishId] = useState<FinishId>('satinado')
   const started = useRef(false)
   const { carry, quote, update } = useQuote()
-  const [mode, setMode] = useState<'muestra' | 'mi-auto'>('mi-auto')
+  const [mode, setMode] = useState<'muestra' | 'mi-auto'>('muestra')
   const my = useMyCar()
   const fileRef = useRef<HTMLInputElement>(null)
   const [waError, setWaError] = useState<string | null>(null)
@@ -90,13 +90,13 @@ export default function DesignStudio() {
     <section id="design-studio" className="section overflow-hidden bg-ink-2">
       <div className="container-x">
         <Reveal>
-          <SectionHead eyebrow="VANTORE Design Studio" title="Elige cómo quieres verte." intro="Prueba colores y acabados de wrap sobre autos reales trabajados en el taller." />
+          <SectionHead eyebrow="Wrap · Simulador de color" title={<>Cambia el color de tu auto<br className="hidden sm:block" /> sin pintar.</>} intro="Prueba nuestro simulador: toca un color para verlo aquí y después sube una foto de tu auto para verlo con el wrap puesto." />
         </Reveal>
 
         <div className="mb-8 inline-grid grid-cols-2 bg-ink-3 p-1 ring-1 ring-white/10" role="group" aria-label="Modo del Design Studio">
           {([
             ['muestra', 'Autos de muestra'],
-            ['mi-auto', 'Sube tu auto'],
+            ['mi-auto', 'Con mi auto'],
           ] as const).map(([id, text]) => (
             <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`min-h-11 px-4 text-[14px] transition sm:px-6 ${mode === id ? 'bg-fg text-ink' : 'text-fg/80 hover:text-fg'}`}>
               {id === 'mi-auto' && <Camera className="mr-2 inline size-4 align-[-3px]" />}
@@ -123,6 +123,11 @@ export default function DesignStudio() {
                 <p className="eyebrow">{vehicle.label}</p>
                 <p className="font-display text-sm text-fg/60">{vehicle.model}</p>
               </div>
+            </div>
+            <div className="mt-4 px-5 sm:px-0">
+              <button type="button" onClick={() => { track('start_configurator', { source: 'try_my_car' }); setMode('mi-auto') }} className="btn btn-primary w-full sm:w-auto">
+                <Camera className="size-4" /> Pruébalo con una foto de TU auto
+              </button>
             </div>
             <p className="mt-3 px-5 text-xs leading-relaxed text-mute sm:px-0">La visualización es ilustrativa. Los tonos reales del vinil pueden variar; en el taller te mostramos muestras físicas.</p>
             </>

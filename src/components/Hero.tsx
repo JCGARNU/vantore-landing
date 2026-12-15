@@ -68,8 +68,9 @@ export default function Hero() {
           </h1>
           <p className="mt-6 max-w-[30ch] text-[17px] leading-snug text-fg/85 md:text-xl">Protección, personalización y detailing automotriz de alto nivel.</p>
           <motion.div className="mt-8 flex flex-col gap-3 sm:flex-row" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }}>
-            <button type="button" className="btn btn-primary" onClick={() => { track('select_service', { source: 'hero_simulator' }); scrollToId('design-studio') }}>
-              Prueba un color en tu auto
+            <button type="button" className="btn btn-primary h-auto flex-col gap-0.5 py-3 leading-tight" onClick={() => { track('select_service', { source: 'hero_simulator' }); scrollToId('design-studio') }}>
+              <span className="text-[15px] font-semibold">WRAP: cambia el color de tu auto sin pintar</span>
+              <span className="text-[12.5px] font-normal opacity-75">Prueba nuestro simulador con una foto de tu auto</span>
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => { track('start_quote', { source: 'hero' }); scrollToId('cotizar') }}>
               Cotiza tu proyecto

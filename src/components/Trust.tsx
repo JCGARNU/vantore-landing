@@ -9,27 +9,22 @@ export default function Trust() {
   if (!hasAny) return null
 
   return (
-    <section id="confianza" className="section">
+    <section id="confianza" className="py-6 md:py-10">
       <div className="container-x">
-        <Reveal>
-          <SectionHead eyebrow="Confianza" title="Respaldo por escrito." />
-        </Reveal>
+        {(googleReviews.length > 0 || testimonials.length > 0) && (
+          <Reveal>
+            <SectionHead eyebrow="Confianza" title="Respaldo por escrito." />
+          </Reveal>
+        )}
 
         {site.warranty && (
-          <Reveal>
-            <div className="metal relative grid gap-6 overflow-hidden p-7 ring-1 ring-white/10 md:grid-cols-[auto_1fr] md:items-center md:gap-12 md:p-12">
-              <div className="flex items-baseline gap-3">
-                <span className="font-display text-[88px] leading-none font-semibold tracking-tighter md:text-[140px]">{site.warranty.years}</span>
-                <span className="font-display text-2xl text-mute md:text-3xl">años</span>
-              </div>
-              <div>
-                <p className="flex items-center gap-2 text-lg">
-                  <ShieldCheck className="size-5 text-accent" /> {site.warranty.label}
-                </p>
-                <p className="mt-2 text-mute">{site.warranty.appliesTo}. Te entregamos la garantía en papel y te explicamos sus condiciones antes de iniciar.</p>
-              </div>
-            </div>
-          </Reveal>
+          <div className="metal flex items-center gap-4 px-5 py-4 ring-1 ring-white/10 md:px-8 md:py-5">
+            <ShieldCheck className="size-7 shrink-0 text-accent" />
+            <p className="text-[15px] leading-snug md:text-lg">
+              <strong className="font-semibold">Garantía de {site.warranty.years} años por escrito</strong>
+              <span className="text-mute"> en {site.warranty.appliesTo.toLowerCase()}.</span>
+            </p>
+          </div>
         )}
 
         {googleReviews.length > 0 && (
