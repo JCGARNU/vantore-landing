@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { track } from './core'
 
 /** Estado del simulador "Sube tu auto" (fotos del cliente procesadas por la API del Worker). */
@@ -41,56 +41,76 @@ async function shrink(file: File): Promise<{ base64: string; mime: string; url: 
   return { base64: btoa(bin), mime: 'image/jpeg', url: URL.createObjectURL(blob), carId }
 }
 
+/**
+ * El estado vive fuera del componente: si el cliente cierra la pantalla del simulador
+ * y vuelve a entrar, encuentra su foto y sus colores ya generados (mientras no recargue la página).
+ * Si una simulación termina con la pantalla cerrada, también se guarda.
+ */
+interface MyCarState {
+  enabled: boolean | null
+  status: MyCarStatus
+  error: string | null
+  original: string | null
+  results: MyCarResult[]
+  active: string
+  remaining: number
+  photo: { base64: string; mime: string; carId: string } | null
+}
+
+let state: MyCarState = { enabled: null, status: 'idle', error: null, original: null, results: [], active: 'original', remaining: 3, photo: null }
+const listeners = new Set<() => void>()
+const set = (patch: Partial<MyCarState> | ((s: MyCarState) => Partial<MyCarState>)) => {
+  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) }
+  listeners.forEach((l) => l())
+}
+const subscribe = (l: () => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+/** ¿Ya hay una foto del cliente cargada? (para reabrir el simulador en "Con mi auto"). */
+export const hasMyCar = () => Boolean(state.original)
+
+let statusChecked = false
+
 export function useMyCar() {
-  const [enabled, setEnabled] = useState<boolean | null>(null)
-  const [status, setStatus] = useState<MyCarStatus>('idle')
-  const [error, setError] = useState<string | null>(null)
-  const [original, setOriginal] = useState<string | null>(null)
-  const [results, setResults] = useState<MyCarResult[]>([])
-  const [active, setActive] = useState<string>('original')
-  const [remaining, setRemaining] = useState<number>(3)
-  const photo = useRef<{ base64: string; mime: string; carId: string } | null>(null)
+  const s = useSyncExternalStore(subscribe, () => state)
 
   useEffect(() => {
+    if (statusChecked) return
+    statusChecked = true
     fetch('api/status')
       .then((r) => (r.ok ? r.json() : { enabled: false }))
-      .then((d) => setEnabled(Boolean(d.enabled)))
-      .catch(() => setEnabled(false))
+      .then((d) => set({ enabled: Boolean(d.enabled) }))
+      .catch(() => set({ enabled: false }))
   }, [])
 
   const load = useCallback(async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError('Sube una imagen (JPG, PNG o HEIC desde tu celular).')
+      set({ error: 'Sube una imagen (JPG, PNG o HEIC desde tu celular).' })
       return
     }
-    setStatus('preparing')
-    setError(null)
-    setResults([])
-    setActive('original')
+    set({ status: 'preparing', error: null, results: [], active: 'original' })
     try {
       const p = await shrink(file)
-      photo.current = { base64: p.base64, mime: p.mime, carId: p.carId }
-      setOriginal(p.url)
-      setStatus('ready')
+      set({ photo: { base64: p.base64, mime: p.mime, carId: p.carId }, original: p.url, status: 'ready' })
       track('start_configurator', { mode: 'mi_auto' })
       const st = await fetch(`api/status?car=${p.carId}`).then((r) => r.json()).catch(() => null)
-      if (st && typeof st.remaining === 'number') setRemaining(st.remaining)
+      if (st && typeof st.remaining === 'number') set({ remaining: st.remaining })
     } catch {
-      setStatus('error')
-      setError('No pudimos leer la foto. Intenta con otra imagen.')
+      set({ status: 'error', error: 'No pudimos leer la foto. Intenta con otra imagen.' })
     }
   }, [])
 
   const generate = useCallback(async (colorId: string, finishId: string, label: string) => {
-    const p = photo.current
-    if (!p) return
-    const existing = results.find((r) => r.colorId === colorId && r.finishId === finishId)
+    const p = state.photo
+    if (!p || state.status === 'generating') return
+    const existing = state.results.find((r) => r.colorId === colorId && r.finishId === finishId)
     if (existing) {
-      setActive(existing.id)
+      set({ active: existing.id })
       return
     }
-    setStatus('generating')
-    setError(null)
+    set({ status: 'generating', error: null })
     try {
       const res = await fetch('api/wrap', {
         method: 'POST',
@@ -98,10 +118,10 @@ export function useMyCar() {
         body: JSON.stringify({ image: p.base64, mime: p.mime, color: colorId, finish: finishId, carId: p.carId }),
       })
       const data = await res.json().catch(() => ({}))
+      // Si el cliente cambió de foto mientras esperaba, este resultado ya no aplica.
+      if (state.photo !== p) return
       if (!res.ok) {
-        if (typeof data.remaining === 'number') setRemaining(data.remaining)
-        setError(data.message || 'No pudimos generar la simulación. Intenta de nuevo.')
-        setStatus('ready')
+        set({ ...(typeof data.remaining === 'number' ? { remaining: data.remaining } : {}), error: data.message || 'No pudimos generar la simulación. Intenta de nuevo.', status: 'ready' })
         return
       }
       const bin = atob(data.image)
@@ -109,25 +129,23 @@ export function useMyCar() {
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
       const url = URL.createObjectURL(new Blob([bytes], { type: data.mime || 'image/png' }))
       const id = `${colorId}-${finishId}`
-      setResults((r) => [...r, { id, colorId, finishId, label, url }])
-      setActive(id)
-      setRemaining(typeof data.remaining === 'number' ? data.remaining : (n: number) => Math.max(0, n - 1))
-      setStatus('ready')
+      set((cur) => ({
+        results: [...cur.results, { id, colorId, finishId, label, url }],
+        active: id,
+        remaining: typeof data.remaining === 'number' ? data.remaining : Math.max(0, cur.remaining - 1),
+        status: 'ready',
+      }))
       track('select_color', { color: colorId, mode: 'mi_auto' })
     } catch {
-      setError('Sin conexión con el simulador. Revisa tu internet e intenta de nuevo.')
-      setStatus('ready')
+      if (state.photo === p) set({ error: 'Sin conexión con el simulador. Revisa tu internet e intenta de nuevo.', status: 'ready' })
     }
-  }, [results])
-
-  const reset = useCallback(() => {
-    photo.current = null
-    setOriginal(null)
-    setResults([])
-    setActive('original')
-    setStatus('idle')
-    setError(null)
   }, [])
 
-  return { enabled, status, error, original, results, active, setActive, remaining, load, generate, reset }
+  const setActive = useCallback((id: string) => set({ active: id }), [])
+
+  const reset = useCallback(() => {
+    set({ photo: null, original: null, results: [], active: 'original', status: 'idle', error: null })
+  }, [])
+
+  return { enabled: s.enabled, status: s.status, error: s.error, original: s.original, results: s.results, active: s.active, setActive, remaining: s.remaining, load, generate, reset }
 }

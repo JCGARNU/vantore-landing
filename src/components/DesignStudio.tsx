@@ -5,7 +5,10 @@ import { loadSource, renderRecolor, type RecolorSource } from '../lib/recolor'
 import { Reveal, SectionHead } from './ui'
 import { track } from '../lib/core'
 import { useQuote } from '../lib/quote'
-import { useMyCar } from '../lib/mycar'
+import { hasMyCar, useMyCar } from '../lib/mycar'
+
+/** El consentimiento se recuerda mientras la página siga abierta. */
+let consentGiven = false
 import { routeHref } from '../lib/route'
 
 export function useRecolorCanvas(base: string | undefined, mask: string | undefined, hex: string, finish: FinishId) {
@@ -48,11 +51,15 @@ export default function DesignStudio() {
   const [finishId, setFinishId] = useState<FinishId>('satinado')
   const started = useRef(false)
   const { carry, quote, update } = useQuote()
-  const [mode, setMode] = useState<'muestra' | 'mi-auto'>('muestra')
+  const [mode, setMode] = useState<'muestra' | 'mi-auto'>(() => (hasMyCar() ? 'mi-auto' : 'muestra'))
   const my = useMyCar()
   const fileRef = useRef<HTMLInputElement>(null)
   const [waError, setWaError] = useState<string | null>(null)
-  const [consent, setConsent] = useState(false)
+  const [consent, setConsentState] = useState(consentGiven)
+  const setConsent = (v: boolean) => {
+    consentGiven = v
+    setConsentState(v)
+  }
 
   const vehicle = vehicles.find((v) => v.id === vehicleId)!
   const color = colors.find((c) => c.id === colorId)!
