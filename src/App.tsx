@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
 import Header from './components/Header'
 import Hero from './components/Hero'
-import Services from './components/Services'
 import { Footer, FloatingWhatsApp, MobileBar } from './components/Footer'
 import { QuoteProvider } from './lib/quote'
 import { useHashRoute } from './lib/route'
@@ -10,23 +9,22 @@ import { captureUtm } from './lib/core'
 
 const load = {
   DesignStudio: () => import('./components/DesignStudio'),
-  PpfSimulator: () => import('./components/PpfSimulator'),
-  BeforeAfter: () => import('./components/BeforeAfter'),
+  Menu: () => import('./components/Menu'),
+  Services: () => import('./components/Services'),
   Gallery: () => import('./components/Gallery'),
-  Experience: () => import('./components/Experience'),
   Trust: () => import('./components/Trust'),
   Quote: () => import('./components/Quote'),
   Contact: () => import('./components/Contact'),
   Privacy: () => import('./components/Privacy'),
 }
 const DesignStudio = lazy(load.DesignStudio)
-const PpfSimulator = lazy(load.PpfSimulator)
-const BeforeAfter = lazy(load.BeforeAfter)
-const Gallery = lazy(load.Gallery)
-const Experience = lazy(load.Experience)
+const Menu = lazy(load.Menu)
+const SectionSheet = lazy(() => load.Menu().then((m) => ({ default: m.SectionSheet })))
+const ServiceSheet = lazy(() => load.Services().then((m) => ({ default: m.ServiceSheet })))
+const ProjectSheet = lazy(() => load.Gallery().then((m) => ({ default: m.ProjectSheet })))
+const Closing = lazy(() => load.Contact().then((m) => ({ default: m.Closing })))
 const Trust = lazy(load.Trust)
 const Quote = lazy(load.Quote)
-const Contact = lazy(load.Contact)
 const Privacy = lazy(load.Privacy)
 
 /**
@@ -73,22 +71,21 @@ export default function App() {
         <Header />
         <main id="main">
           <Hero />
-          <Services route={route} />
           <Suspense fallback={<div className="min-h-screen" />}>
-          <DesignStudio />
-          <PpfSimulator />
-          <BeforeAfter />
-          <Gallery route={route} />
-          <Experience />
-          <Trust />
-          <Quote />
-          <Contact />
+            <DesignStudio />
+            <Menu />
+            <Trust />
+            <Quote />
+            <Closing />
           </Suspense>
         </main>
         <Footer />
         <MobileBar />
         <FloatingWhatsApp />
         <Suspense fallback={null}>
+          <SectionSheet route={route} />
+          <ServiceSheet route={route} />
+          <ProjectSheet route={route} />
           <Privacy open={route[0] === 'aviso-de-privacidad'} />
         </Suspense>
       </QuoteProvider>

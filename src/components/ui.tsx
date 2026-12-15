@@ -128,7 +128,7 @@ export function Carousel({
 }
 
 /* ---------- Panel inmersivo (pantalla completa en móvil) ---------- */
-export function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
+export function Sheet({ open, onClose, label, children, wide = false }: { open: boolean; onClose: () => void; label: string; children: ReactNode; wide?: boolean }) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
@@ -149,7 +149,7 @@ export function Sheet({ open, onClose, label, children }: { open: boolean; onClo
         <motion.div className="fixed inset-0 z-[70] flex justify-end" role="dialog" aria-modal="true" aria-label={label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-label="Cerrar" onClick={onClose} tabIndex={-1} />
           <motion.div
-            className="relative h-full w-full overflow-y-auto bg-ink-2 md:max-w-[760px]"
+            className={`relative h-full w-full overflow-y-auto bg-ink-2 ${wide ? 'md:max-w-[1180px]' : 'md:max-w-[760px]'}`}
             initial={{ x: 40, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 40, opacity: 0 }}

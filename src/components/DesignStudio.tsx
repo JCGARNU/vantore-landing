@@ -48,7 +48,7 @@ export default function DesignStudio() {
   const [finishId, setFinishId] = useState<FinishId>('satinado')
   const started = useRef(false)
   const { carry, quote, update } = useQuote()
-  const [mode, setMode] = useState<'muestra' | 'mi-auto'>('muestra')
+  const [mode, setMode] = useState<'muestra' | 'mi-auto'>('mi-auto')
   const my = useMyCar()
   const fileRef = useRef<HTMLInputElement>(null)
   const [waError, setWaError] = useState<string | null>(null)

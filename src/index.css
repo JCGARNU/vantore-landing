@@ -107,3 +107,6 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Secciones mostradas como pantalla (menú) */
+.in-sheet .section { padding-top: 1.75rem; padding-bottom: 1.5rem; }

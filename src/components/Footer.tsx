@@ -1,8 +1,8 @@
 import { site } from '../config/site'
 import { services } from '../config/services'
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './ui'
-import { scrollToId, track } from '../lib/core'
-import { routeHref } from '../lib/route'
+import { track } from '../lib/core'
+import { goTo, routeHref } from '../lib/route'
 import { WaLink } from './ui'
 
 export function Footer() {
@@ -43,7 +43,7 @@ export function MobileBar() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/85 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" className="btn btn-primary min-h-11 text-[14px]" onClick={() => { track('start_quote', { source: 'mobile_bar' }); scrollToId('cotizar') }}>
+        <button type="button" className="btn btn-primary min-h-11 text-[14px]" onClick={() => { track('start_quote', { source: 'mobile_bar' }); goTo('cotizar') }}>
           Cotizar
         </button>
         <WaLink message="Hola VANTORE, me gustaría recibir información." source="mobile_bar" className="btn btn-ghost min-h-11 text-[14px]">

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, Plus } from 'lucide-react'
 import { services, serviceById, type Service } from '../config/services'
 import { projects, projectTitle } from '../config/projects'
-import { Carousel, Reveal, SectionHead, Sheet } from './ui'
-import { closeRoute, navigate, routeHref } from '../lib/route'
+import { Carousel, SectionHead, Sheet } from './ui'
+import { backRoute, closeRoute, navigate, routeHref } from '../lib/route'
 import { track } from '../lib/core'
 import { useQuote } from '../lib/quote'
 
@@ -32,18 +32,9 @@ function Panel({ s, i, active, onHover, onOpen }: { s: Service; i: number; activ
   )
 }
 
-export default function Services({ route }: { route: string[] }) {
+/** Catálogo de servicios: un panel por servicio, deslizable en celular. */
+export default function Services() {
   const [active, setActive] = useState(0)
-  const openId = route[0] === 'servicios' ? route[1] : undefined
-  const current = serviceById(openId)
-
-  useEffect(() => {
-    if (current) {
-      track('view_service', { service: current.id })
-      document.title = current.seo.title
-    } else document.title = 'VANTORE CAR STUDIO | PPF, wrap, detailing y polarizado en Tlalnepantla'
-  }, [current])
-
   const open = (s: Service) => {
     track('select_service', { service: s.id })
     navigate(routeHref.service(s.id))
@@ -52,18 +43,16 @@ export default function Services({ route }: { route: string[] }) {
   return (
     <section id="servicios" className="section">
       <div className="container-x">
-        <Reveal>
-          <SectionHead eyebrow="Servicios" title={<>¿Qué quieres hacer<br className="hidden sm:block" /> con tu auto?</>} />
-        </Reveal>
+        <SectionHead eyebrow="Servicios" title={<>¿Qué quieres hacer<br className="hidden sm:block" /> con tu auto?</>} />
 
         {/* Escritorio: paneles que se expanden */}
-        <div className="hidden h-[620px] gap-3 md:flex" onMouseLeave={() => setActive((a) => a)}>
+        <div className="hidden h-[560px] gap-3 md:flex">
           {services.map((s, i) => (
             <Panel key={s.id} s={s} i={i} active={active === i} onHover={() => setActive(i)} onOpen={() => open(s)} />
           ))}
         </div>
 
-        {/* Móvil: carrusel táctil */}
+        {/* Móvil: catálogo deslizable */}
         <div className="md:hidden">
           <Carousel label="Servicios" itemClass="w-[82%] h-[440px]">
             {services.map((s, i) => (
@@ -72,11 +61,23 @@ export default function Services({ route }: { route: string[] }) {
           </Carousel>
         </div>
       </div>
-
-      <Sheet open={Boolean(current)} onClose={closeRoute} label={current ? `Servicio ${current.name}` : 'Servicio'}>
-        {current && <ServiceDetail s={current} />}
-      </Sheet>
     </section>
+  )
+}
+
+/** Detalle de un servicio como pantalla propia (#servicio-ppf). */
+export function ServiceSheet({ route }: { route: string[] }) {
+  const current = route[0] === 'servicios' ? serviceById(route[1]) : undefined
+  useEffect(() => {
+    if (current) {
+      track('view_service', { service: current.id })
+      document.title = current.seo.title
+    } else document.title = 'VANTORE CAR STUDIO | PPF, wrap, detailing y polarizado en Tlalnepantla'
+  }, [current])
+  return (
+    <Sheet open={Boolean(current)} onClose={backRoute} label={current ? `Servicio ${current.name}` : 'Servicio'}>
+      {current && <ServiceDetail s={current} />}
+    </Sheet>
   )
 }
 

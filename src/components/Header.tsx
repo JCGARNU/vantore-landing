@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Menu, X } from 'lucide-react'
-import { scrollToId, track } from '../lib/core'
+import { track } from '../lib/core'
+import { goTo, navigate, routeHref } from '../lib/route'
 import { site } from '../config/site'
 import { InstagramIcon, FacebookIcon, WhatsAppIcon } from './ui'
 import { waLink } from '../lib/core'
 
+/** `section`: abre la pantalla de esa sección; si no, baja a esa parte de la portada. */
 const links = [
-  { id: 'servicios', label: 'Servicios' },
-  { id: 'design-studio', label: 'Design Studio' },
-  { id: 'proyectos', label: 'Proyectos' },
-  { id: 'nosotros', label: 'Nosotros' },
-  { id: 'contacto', label: 'Contacto' },
+  { id: 'design-studio', label: 'Simulador de wrap' },
+  { id: 'servicios', label: 'Servicios', section: true },
+  { id: 'proyectos', label: 'Proyectos', section: true },
+  { id: 'proceso', label: 'Cómo trabajamos', section: true },
+  { id: 'contacto', label: 'Visítanos', section: true },
 ]
 
 export default function Header() {
@@ -29,9 +31,9 @@ export default function Header() {
     document.body.style.overflow = open ? 'hidden' : ''
   }, [open])
 
-  const go = (id: string) => {
+  const go = (id: string, section = false) => {
     setOpen(false)
-    setTimeout(() => scrollToId(id), open ? 250 : 0)
+    setTimeout(() => (section ? navigate(routeHref.section(id)) : goTo(id)), open ? 250 : 0)
   }
 
   return (
@@ -45,7 +47,7 @@ export default function Header() {
           </a>
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
             {links.map((l) => (
-              <a key={l.id} href={`#${l.id}`} onClick={(e) => { e.preventDefault(); go(l.id) }} className="text-[14px] tracking-wide text-fg/80 transition hover:text-fg">
+              <a key={l.id} href={l.section ? routeHref.section(l.id) : `#${l.id}`} onClick={(e) => { e.preventDefault(); go(l.id, l.section) }} className="text-[14px] tracking-wide text-fg/80 transition hover:text-fg">
                 {l.label}
               </a>
             ))}
@@ -68,8 +70,8 @@ export default function Header() {
               {links.map((l, i) => (
                 <motion.a
                   key={l.id}
-                  href={`#${l.id}`}
-                  onClick={(e) => { e.preventDefault(); go(l.id) }}
+                  href={l.section ? routeHref.section(l.id) : `#${l.id}`}
+                  onClick={(e) => { e.preventDefault(); go(l.id, l.section) }}
                   className="flex items-baseline gap-4 border-b border-white/10 py-5 font-display text-[32px] leading-none font-medium"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}

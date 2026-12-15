@@ -17,7 +17,7 @@ export default function Contact() {
 
   return (
     <>
-      <section id="contacto" className="section bg-ink-2">
+      <section id="contacto" className="section">
         <div className="container-x">
           <Reveal>
             <SectionHead eyebrow="Contacto" title="Visítanos en el estudio." />
@@ -96,6 +96,14 @@ export default function Contact() {
         </div>
       </section>
 
+    </>
+  )
+}
+
+/** Cierre comercial de la portada. */
+export function Closing() {
+  return (
+    <>
       {/* Cierre comercial */}
       <section className="relative overflow-hidden px-5 py-28 sm:px-8 md:py-40 lg:px-14">
         <img src="img/proj/corvette-1-1600.webp" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-35" />

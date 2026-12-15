@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { projects, projectById, projectTitle, type Project } from '../config/projects'
 import { site } from '../config/site'
-import { Carousel, InstagramIcon, LazyVideo, Reveal, SectionHead, Sheet } from './ui'
-import { closeRoute, routeHref } from '../lib/route'
+import { Carousel, InstagramIcon, LazyVideo, SectionHead, Sheet } from './ui'
+import { backRoute, closeRoute, navigate, routeHref } from '../lib/route'
 import { track } from '../lib/core'
 import { useQuote } from '../lib/quote'
 
@@ -15,65 +15,46 @@ const filters = [
   { id: 'polarizado', label: 'Polarizado' },
 ] as const
 
-const coverClass: Record<Project['cover'], string> = {
-  wide: 'aspect-[4/3]',
-  tall: 'aspect-[3/4]',
-  square: 'aspect-square',
-}
 
-export default function Gallery({ route }: { route: string[] }) {
+/** Catálogo de proyectos: filtros + tarjetas deslizables, una a la vez en celular. */
+export default function Gallery() {
   const [filter, setFilter] = useState<(typeof filters)[number]['id']>('all')
   const list = useMemo(() => (filter === 'all' ? projects : projects.filter((p) => p.service === filter)), [filter])
   const available = new Set(projects.map((p) => p.service))
-  const current = route[0] === 'proyectos' ? projectById(route[1]) : undefined
-
-  useEffect(() => {
-    if (current) track('view_project', { project: current.id })
-  }, [current])
 
   return (
     <section id="proyectos" className="section">
       <div className="container-x">
-        <Reveal>
-          <SectionHead eyebrow="Proyectos" title="Cada auto tiene una historia." intro="Trabajos reales del taller. Toca cualquier proyecto para verlo completo." />
-        </Reveal>
+        <SectionHead eyebrow="Proyectos" title="Cada auto tiene una historia." intro="Trabajos reales del taller. Desliza y toca uno para verlo completo." />
 
-        <div className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="group" aria-label="Filtrar proyectos">
+        <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="group" aria-label="Filtrar proyectos">
           {filters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              disabled={f.id !== 'all' && !available.has(f.id)}
-              onClick={() => setFilter(f.id)}
-              className="chip shrink-0 disabled:opacity-30"
-            >
+            <button key={f.id} type="button" aria-pressed={filter === f.id} disabled={f.id !== 'all' && !available.has(f.id)} onClick={() => setFilter(f.id)} className="chip shrink-0 disabled:opacity-30">
               {f.label}
             </button>
           ))}
         </div>
 
-        <div className="columns-1 gap-3 sm:columns-2 md:gap-4 lg:columns-3">
-          {list.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 3) * 0.06} className="mb-3 break-inside-avoid md:mb-4">
-              <a href={routeHref.project(p.id)} className="group relative block overflow-hidden bg-ink-3">
-                <div className={`${coverClass[p.cover]} overflow-hidden`}>
-                  <img src={p.images[0].src} srcSet={p.images[0].srcSet} sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" alt={p.images[0].alt} loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.04]" />
+        <Carousel key={filter} label="Proyectos" itemClass="w-[84%] sm:w-[48%] lg:w-[32%]">
+          {list.map((p) => (
+            <a key={p.id} href={routeHref.project(p.id)} onClick={(e) => { e.preventDefault(); navigate(routeHref.project(p.id)) }} className="group relative block overflow-hidden bg-ink-3">
+              <div className="aspect-[4/5] overflow-hidden">
+                <img src={p.images[0].src} srcSet={p.images[0].srcSet} sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 85vw" alt={p.images[0].alt} loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.04]" />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-5">
+                <div>
+                  <p className="text-[11px] tracking-[0.25em] text-fg/70 uppercase">{p.serviceLabel}</p>
+                  <p className="mt-1 font-display text-2xl leading-tight">{projectTitle(p)}</p>
+                  <p className="mt-1 text-xs text-fg/60">{p.images.length + (p.video ? 1 : 0)} {p.images.length + (p.video ? 1 : 0) === 1 ? 'foto' : 'fotos y videos'}</p>
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-5">
-                  <div>
-                    <p className="text-[11px] tracking-[0.25em] text-fg/70 uppercase">{p.serviceLabel}</p>
-                    <p className="mt-1 font-display text-xl leading-tight md:text-2xl">{projectTitle(p)}</p>
-                  </div>
-                  <span className="grid size-10 shrink-0 place-items-center ring-1 ring-white/30 transition group-hover:bg-fg group-hover:text-ink">
-                    <ArrowUpRight className="size-4" />
-                  </span>
-                </div>
-              </a>
-            </Reveal>
+                <span className="grid size-10 shrink-0 place-items-center ring-1 ring-white/30 transition group-hover:bg-fg group-hover:text-ink">
+                  <ArrowUpRight className="size-4" />
+                </span>
+              </div>
+            </a>
           ))}
-        </div>
+        </Carousel>
 
         <div className="mt-10 flex flex-col items-start gap-4 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-md text-mute">Más trabajos y procesos completos en nuestro Instagram.</p>
@@ -82,11 +63,20 @@ export default function Gallery({ route }: { route: string[] }) {
           </a>
         </div>
       </div>
-
-      <Sheet open={Boolean(current)} onClose={closeRoute} label={current ? projectTitle(current) : 'Proyecto'}>
-        {current && <ProjectDetail p={current} />}
-      </Sheet>
     </section>
+  )
+}
+
+/** Detalle de un proyecto como pantalla propia (#proyecto-<id>). */
+export function ProjectSheet({ route }: { route: string[] }) {
+  const current = route[0] === 'proyectos' ? projectById(route[1]) : undefined
+  useEffect(() => {
+    if (current) track('view_project', { project: current.id })
+  }, [current])
+  return (
+    <Sheet open={Boolean(current)} onClose={backRoute} label={current ? projectTitle(current) : 'Proyecto'}>
+      {current && <ProjectDetail p={current} />}
+    </Sheet>
   )
 }
 
