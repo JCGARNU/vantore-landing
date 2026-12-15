@@ -9,7 +9,7 @@ import { waLink } from '../lib/core'
 
 /** `section`: abre la pantalla de esa sección; si no, baja a esa parte de la portada. */
 const links = [
-  { id: 'design-studio', label: 'Simulador de wrap' },
+  { id: 'simulador', label: 'Simulador de wrap', section: true },
   { id: 'servicios', label: 'Servicios', section: true },
   { id: 'proyectos', label: 'Proyectos', section: true },
   { id: 'proceso', label: 'Cómo trabajamos', section: true },

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowDown } from 'lucide-react'
 import { prefersReducedMotion, scrollToId, track } from '../lib/core'
+import { navigate, routeHref } from '../lib/route'
 
 /**
  * Hero cinematográfico.
@@ -68,7 +69,7 @@ export default function Hero() {
           </h1>
           <p className="mt-6 max-w-[30ch] text-[17px] leading-snug text-fg/85 md:text-xl">Protección, personalización y detailing automotriz de alto nivel.</p>
           <motion.div className="mt-8 flex flex-col gap-3 sm:flex-row" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }}>
-            <button type="button" className="btn btn-primary h-auto flex-col gap-0.5 py-3 leading-tight" onClick={() => { track('select_service', { source: 'hero_simulator' }); scrollToId('design-studio') }}>
+            <button type="button" className="btn btn-primary h-auto flex-col gap-0.5 py-3 leading-tight" onClick={() => { track('select_service', { source: 'hero_simulator' }); navigate(routeHref.section('simulador')) }}>
               <span className="text-[15px] font-semibold">WRAP: cambia el color de tu auto sin pintar</span>
               <span className="text-[12.5px] font-normal opacity-75">Prueba nuestro simulador con una foto de tu auto</span>
             </button>
@@ -79,7 +80,7 @@ export default function Hero() {
         </div>
       </motion.div>
 
-      <button type="button" onClick={() => scrollToId('design-studio')} className="absolute bottom-24 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] tracking-[0.3em] text-mute uppercase md:bottom-8 md:flex" aria-label="Ir al simulador">
+      <button type="button" onClick={() => scrollToId('explora')} className="absolute bottom-24 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] tracking-[0.3em] text-mute uppercase md:bottom-8 md:flex" aria-label="Ver lo que podemos hacer por tu auto">
         Desliza
         <motion.span animate={reduce ? undefined : { y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
           <ArrowDown className="size-4" />

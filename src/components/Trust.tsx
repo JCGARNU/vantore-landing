@@ -22,7 +22,7 @@ export default function Trust() {
             <ShieldCheck className="size-7 shrink-0 text-accent" />
             <p className="text-[15px] leading-snug md:text-lg">
               <strong className="font-semibold">Garantía de {site.warranty.years} años por escrito</strong>
-              <span className="text-mute"> en {site.warranty.appliesTo.toLowerCase()}.</span>
+              <span className="text-mute"> en {site.warranty.appliesTo.charAt(0).toLowerCase() + site.warranty.appliesTo.slice(1)}.</span>
             </p>
           </div>
         )}

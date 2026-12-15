@@ -1,3 +1,4 @@
+import { closeRoute } from './route'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { storage } from './core'
 
@@ -62,7 +63,10 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => setQuote(initial), [])
   const carry = useCallback<Ctx['carry']>((service, carried, prefs) => {
     setQuote((q) => ({ ...q, service, carried, prefs: prefs ?? q.prefs, step: q.brand || q.model ? 3 : 2 }))
-    requestAnimationFrame(() => document.getElementById('cotizar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    // Si el cliente está en una pantalla (simulador, PPF…), se cierra y se baja al cotizador.
+    const inScreen = window.location.hash.length > 1
+    if (inScreen) closeRoute()
+    setTimeout(() => document.getElementById('cotizar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), inScreen ? 420 : 16)
   }, [])
 
   const value = useMemo(() => ({ quote, update, reset, carry }), [quote, update, reset, carry])

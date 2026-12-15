@@ -17,7 +17,6 @@ const load = {
   Contact: () => import('./components/Contact'),
   Privacy: () => import('./components/Privacy'),
 }
-const DesignStudio = lazy(load.DesignStudio)
 const Menu = lazy(load.Menu)
 const FeaturedProjects = lazy(() => load.Gallery().then((m) => ({ default: m.FeaturedProjects })))
 const SectionSheet = lazy(() => load.Menu().then((m) => ({ default: m.SectionSheet })))
@@ -73,10 +72,9 @@ export default function App() {
         <main id="main">
           <Hero />
           <Suspense fallback={<div className="min-h-screen" />}>
-            <DesignStudio />
+            <Menu />
             <FeaturedProjects />
             <Trust />
-            <Menu />
             <Quote />
             <Closing />
           </Suspense>

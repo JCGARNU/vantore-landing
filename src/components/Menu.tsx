@@ -16,9 +16,11 @@ type Item = {
   img: string
   pos?: string
   Component: LazyExoticComponent<ComponentType>
+  featured?: boolean
 }
 
 export const menu: Item[] = [
+  { id: 'simulador', title: 'Simulador de wrap', hint: 'Cambia el color de tu auto sin pintar. Pruébalo con una foto de tu auto.', img: 'img/proj/ferrari-3-1200.webp', pos: '50% 55%', featured: true, Component: lazy(() => import('./DesignStudio')) },
   { id: 'servicios', title: 'Servicios', hint: 'PPF, wrap, detailing y polarizado', img: 'img/services/wrap-640.webp', pos: '50% 55%', Component: lazy(() => import('./Services')) },
   { id: 'proyectos', title: 'Proyectos', hint: 'Trabajos reales del taller', img: 'img/proj/velar-1-800.webp', pos: '55% 60%', Component: lazy(() => import('./Gallery')) },
   { id: 'proteccion', title: 'Protección PPF', hint: 'Elige qué piezas proteger', img: 'img/exp/instalacion-576.webp', pos: '50% 40%', Component: lazy(() => import('./PpfSimulator')) },
@@ -34,7 +36,7 @@ export const openSection = (id: string) => {
 
 export default function Menu() {
   return (
-    <section id="explora" className="section pt-6 md:pt-10">
+    <section id="explora" className="section">
       <div className="container-x">
         <SectionHead eyebrow="Explora VANTORE" title="Todo lo que podemos hacer por tu auto." />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
@@ -46,7 +48,7 @@ export default function Menu() {
                 e.preventDefault()
                 openSection(m.id)
               }}
-              className="group relative block aspect-[4/5] overflow-hidden bg-ink-3 md:aspect-[16/11]"
+              className={`group relative block overflow-hidden bg-ink-3 ${m.featured ? 'col-span-2 aspect-[16/10] md:col-span-3 md:aspect-[21/8]' : 'aspect-[4/5] md:aspect-[16/11]'}`}
             >
               <img src={m.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.05]" style={{ objectPosition: m.pos }} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/5" />
@@ -54,8 +56,9 @@ export default function Menu() {
                 <ArrowUpRight className="size-4" />
               </span>
               <div className="absolute inset-x-0 bottom-0 p-4 md:p-6">
-                <h3 className="font-display text-[19px] leading-tight font-semibold md:text-2xl">{m.title}</h3>
-                <p className="mt-1 text-[13px] leading-snug text-fg/70 md:text-sm">{m.hint}</p>
+                {m.featured && <p className="mb-2 inline-block bg-fg px-2 py-1 text-[10px] font-semibold tracking-[0.2em] text-ink uppercase">Nuevo · Pruébalo gratis</p>}
+                <h3 className={`font-display leading-tight font-semibold ${m.featured ? 'text-[26px] md:text-4xl' : 'text-[19px] md:text-2xl'}`}>{m.title}</h3>
+                <p className={`mt-1 leading-snug text-fg/75 ${m.featured ? 'max-w-[32ch] text-[14px] md:text-base' : 'text-[13px] md:text-sm'}`}>{m.hint}</p>
               </div>
             </a>
           ))}
