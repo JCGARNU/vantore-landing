@@ -14,8 +14,8 @@
   "images": { "binding": "IMAGES" },
   "kv_namespaces": [{ "binding": "SIMULADOR", "id": "e51202f219f648ce97cef1353a5c7308" }],
   "vars": {
-    // Tope de imágenes generadas al mes (~900 × $0.039 USD ≈ $35 USD).
-    "MONTHLY_LIMIT": "900",
+    // Tope de imágenes generadas al mes: 200 autos × 3 (~600 × $0.039 USD ≈ $23 USD).
+    "MONTHLY_LIMIT": "600",
     "PER_CAR_LIMIT": "3",
     "PER_IP_DAILY_LIMIT": "9",
     "GEMINI_MODEL": "gemini-2.5-flash-image"
