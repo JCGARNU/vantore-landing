@@ -4,6 +4,9 @@
   "name": "vantore-landing",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // Dirección pública mientras VANTORE compra su propio dominio. La de workers.dev sigue activa.
+  "routes": [{ "pattern": "vantore.zaverikconnect.com", "custom_domain": true }],
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
